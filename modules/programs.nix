@@ -1,4 +1,9 @@
-{ lib, pkgs, pkgsUnstable, ... }:
+{
+  lib,
+  pkgs,
+  pkgsUnstable,
+  ...
+}:
 
 {
   programs.ghidra.enable = true;
@@ -115,7 +120,7 @@
   };
 
   programs.ssh = {
-    startAgent =  true;
+    startAgent = true;
     agentTimeout = "1h";
   };
 }

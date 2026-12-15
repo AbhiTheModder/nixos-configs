@@ -1,4 +1,9 @@
-{ config, pkgs, primaryUser, ... }:
+{
+  config,
+  pkgs,
+  primaryUser,
+  ...
+}:
 
 let
   home = config.users.users.${primaryUser}.home;

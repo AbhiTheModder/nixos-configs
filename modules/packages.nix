@@ -1,4 +1,9 @@
-{ pkgs, pkgsUnstable, inputs, ... }:
+{
+  pkgs,
+  pkgsUnstable,
+  inputs,
+  ...
+}:
 
 let
   # Nixpkgs builds these Rust crates in system mode, but Codex omits their libraries.
@@ -21,7 +26,8 @@ let
   # Drop this once Helix pins a fixed grammar rev.
   helixWithPerlFix = pkgs.helix.override {
     grammarOverlays = [
-      (_final: prev:
+      (
+        _final: prev:
         if prev ? perl then
           {
             perl = prev.perl.overrideAttrs (old: {
@@ -29,7 +35,8 @@ let
             });
           }
         else
-          { })
+          { }
+      )
     ];
   };
 
@@ -38,9 +45,10 @@ let
   # system jemalloc is provided. rust-jemalloc-sys's setup hook exports
   # the real prefixed library. Drop once upstream adds it.
   ekphosWithSystemJemalloc =
-    inputs.ekphos.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
-      buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.rust-jemalloc-sys ];
-    });
+    inputs.ekphos.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs
+      (old: {
+        buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.rust-jemalloc-sys ];
+      });
 
   # Provides `node` backed by `bun`, so tools hardcoding
   # `#!/usr/bin/env node` or spawning `node` work without nodejs.
@@ -129,7 +137,7 @@ in
       antigravity-cli
       frida-tools
       # (lutris.override {
-        # extraLibraries = pkgs: with pkgs; [ vulkan-loader ];
+      # extraLibraries = pkgs: with pkgs; [ vulkan-loader ];
       # })
     ]);
 }
