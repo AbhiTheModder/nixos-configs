@@ -26,6 +26,10 @@
     radare2 = {
       url = "github:radareorg/radare2";
     };
+    r2dq = {
+      url = "github:radareorg/r2dq/ed8f6ce74f6a9adf99cd10958c7901e5b1953d24";
+      flake = false;
+    };
     flyline.url = "github:HalFrgrd/flyline";
     forwiroh = {
       url = "github:trufae/forwiroh";
@@ -56,7 +60,7 @@
   };
 
   outputs =
-      inputs@{
+    inputs@{
       self,
       nixpkgs,
       fix-python,

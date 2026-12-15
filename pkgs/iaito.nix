@@ -7,6 +7,8 @@
   python3,
   qt6Packages,
   radare2,
+  r2plugins,
+
   stdenv,
   symlinkJoin,
   makeWrapper,
@@ -100,6 +102,7 @@ let
     paths = [
       radare2
       unwrapped
+      r2plugins
     ];
   };
 in
@@ -125,8 +128,9 @@ stdenv.mkDerivation {
       --prefix PATH : "${r2Prefix}/bin" \
       --set R2_PREFIX ${r2Prefix}
 
-    for prog in r2pm radare2 rabin2 r2; do
-      if [ -x ${r2Prefix}/bin/$prog ]; then
+
+    for prog in $(cd ${r2Prefix}/bin && ls); do
+      if [ "$prog" != "iaito" ] && [ -x "${r2Prefix}/bin/$prog" ] && [ ! -e "$out/bin/$prog" ]; then
         makeWrapper ${r2Prefix}/bin/$prog $out/bin/$prog \
           --set R2_PREFIX ${r2Prefix}
       fi

@@ -192,8 +192,6 @@ update_go() {
   echo "Updated go to $version."
 }
 
-# Latest commit SHA on a repo's default branch (branch name is queried,
-# since it is not always "main").
 github_head_commit() {
   local owner="$1" repo="$2"
   local branch
@@ -204,9 +202,7 @@ github_head_commit() {
 update_iaito() {
   echo "=== iaito ==="
   local file="$PKGS_DIR/iaito.nix"
-  # Track the default branch HEAD, like the radare2 flake input, instead
-  # of the latest release tag: fixes for new radare2 APIs land on the
-  # branch long before a release is cut.
+
   local main_rev trans_rev
   main_rev="$(github_head_commit radareorg iaito)"
   trans_rev="$(github_head_commit radareorg iaito-translations)"
@@ -265,6 +261,36 @@ update_yazi_plugins() {
   echo "Tip: run 'nix flake update yazi' to keep the yazi binary in lockstep with these plugins."
 }
 
+update_r2_plugins() {
+  echo "=== r2-plugins ==="
+  local file="$PKGS_DIR/r2-plugins/default.nix"
+  local repo rev hash
+  # HEAD-tracked radareorg plugins (repo attr anchor == repo name)
+  for repo in r2flutter r2garlic r2hermes r2unity r2warp r2ai radius2; do
+    rev="$(github_head_commit radareorg "$repo")"
+    hash="$(prefetch_github_sri radareorg "$repo" "$rev")"
+    update_github_rev_hash "$file" "$repo" "$rev" "$hash"
+    echo "  $repo -> ${rev:0:10}"
+  done
+  # r2mcp lives in dnakov/radare2-mcp
+  rev="$(github_head_commit dnakov radare2-mcp)"
+  hash="$(prefetch_github_sri dnakov radare2-mcp "$rev")"
+  update_github_rev_hash "$file" "radare2-mcp" "$rev" "$hash"
+  echo "  radare2-mcp -> ${rev:0:10}"
+  echo "Manual follow-ups after 'nix build' failures:"
+  echo "  - r2warp and radius2 read Cargo.lock from their own source; if upstream"
+  echo "      ships none or a stale one, run cargo update in a checkout and push"
+  echo "  - r2warp: the warp-1.0.1 outputHashes entry may need refreshing if the"
+  echo "      Vector35/warp git dep moved (build once, paste the reported hash)"
+  echo "  - r2garlic: if the garlic subproject wrap moved, update the"
+  echo "      garlicSources fetchurl + hash in r2-plugins/default.nix"
+  echo "  - r2frida is pinned to a release tag (6.2.6): update tag, frida devkit"
+  echo "      version and the prebuilt _agent.js hash together"
+  echo "  - r2dq is a pinned flake input (GitHub serves that repo only to"
+  echo "      authenticated clients): bump the rev in flake.nix and run"
+  echo "      'nix flake update r2dq'"
+}
+
 main() {
   if [[ $# -eq 0 ]]; then
     update_crush
@@ -274,6 +300,7 @@ main() {
     update_mechvibes_lite
     update_claude_code
     update_iaito
+    update_r2_plugins
     update_yazi_plugins
   else
     for pkg in "$@"; do
@@ -286,6 +313,7 @@ main() {
         claude-code) update_claude_code ;;
         go) update_go ;;
         iaito) update_iaito ;;
+        r2-plugins) update_r2_plugins ;;
         yazi-plugins) update_yazi_plugins ;;
         *) echo "Unknown package: $pkg" >&2; exit 1 ;;
       esac

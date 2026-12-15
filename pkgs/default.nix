@@ -11,15 +11,23 @@ let
   mechvibes-lite = import ./mechvibes-lite.nix { inherit pkgs kisesi; };
   zen-browser = import ./zen-browser.nix { inherit inputs system; };
   fix-python = inputs.fix-python.packages.${system}.default;
-  iaito = pkgs.callPackage ./iaito.nix { radare2 = final.radare2; };
+  r2-plugin-set = import ./r2-plugins {
+    pkgs = final;
+    radare2 = final.radare2;
+    r2dqSrc = inputs.r2dq;
+  };
+  iaito = pkgs.callPackage ./iaito.nix {
+    radare2 = final.radare2;
+    r2plugins = r2-plugin-set.r2plugins;
+  };
   claude-code = pkgs.callPackage ./claude-code.nix { };
   bunnylol = pkgs.callPackage ./bunnylol.nix { };
   auto-mount-mtp = pkgs.callPackage ./auto-mount-mtp.nix { };
   wshowkeys = pkgs.callPackage ./wshowkeys.nix { };
   go_1_26_7 = pkgs.callPackage ./go_1_26_7.nix { };
-  buildGo126_4Module = pkgs.callPackage (
-    "${pkgs.path}/pkgs/build-support/go/module.nix"
-  ) { go = go_1_26_7; };
+  buildGo126_4Module = pkgs.callPackage ("${pkgs.path}/pkgs/build-support/go/module.nix") {
+    go = go_1_26_7;
+  };
   crush = pkgs.callPackage ./crush.nix { buildGo126Module = buildGo126_4Module; };
 
   yazi-plugins = pkgs.fetchFromGitHub {
@@ -85,37 +93,140 @@ let
         };
         plugin = {
           prepend_fetchers = [
-            { url = "*"; run = "git"; group = "git"; }
-            { url = "*/"; run = "git"; group = "git"; }
-            { url = "local://*"; run = "mime-ext.local"; prio = "high"; group = "mime"; }
-            { url = "remote://*"; run = "mime-ext.remote"; prio = "high"; group = "mime"; }
+            {
+              url = "*";
+              run = "git";
+              group = "git";
+            }
+            {
+              url = "*/";
+              run = "git";
+              group = "git";
+            }
+            {
+              url = "local://*";
+              run = "mime-ext.local";
+              prio = "high";
+              group = "mime";
+            }
+            {
+              url = "remote://*";
+              run = "mime-ext.remote";
+              prio = "high";
+              group = "mime";
+            }
           ];
           prepend_previewers = [
-            { mime = "application/{*zip,tar,bzip2,7z*,rar,xz,zstd,java-archive}"; run = "ouch"; }
-            { url = "/run/user/1000/gvfs/**/*"; run = "noop"; }
-            { url = "/run/media/abhi/**/*"; run = "noop"; }
+            {
+              mime = "application/{*zip,tar,bzip2,7z*,rar,xz,zstd,java-archive}";
+              run = "ouch";
+            }
+            {
+              url = "/run/user/1000/gvfs/**/*";
+              run = "noop";
+            }
+            {
+              url = "/run/media/abhi/**/*";
+              run = "noop";
+            }
           ];
           prepend_preloaders = [
-            { url = "/run/user/1000/gvfs/**/*"; run = "noop"; }
-            { url = "/run/media/abhi/**/*"; run = "noop"; }
+            {
+              url = "/run/user/1000/gvfs/**/*";
+              run = "noop";
+            }
+            {
+              url = "/run/media/abhi/**/*";
+              run = "noop";
+            }
           ];
         };
       };
       keymap = {
         mgr.prepend_keymap = [
-          { on = "p"; run = "plugin smart-paste"; desc = "Paste into hovered dir or CWD"; }
-          { on = "<C-d>"; run = "plugin diff"; desc = "Diff selected with hovered file"; }
-          { on = [ "M" "m" ]; run = "plugin mount"; desc = "Mount manager (udisks)"; }
-          { on = [ "M" "M" ]; run = "plugin gvfs -- select-then-mount --jump"; desc = "Mount device and jump to it (gvfs)"; }
-          { on = [ "M" "u" ]; run = "plugin gvfs -- select-then-unmount --eject"; desc = "Unmount/eject device (gvfs)"; }
-          { on = [ "M" "a" ]; run = "plugin gvfs -- add-mount"; desc = "Add GVFS mount URI"; }
-          { on = [ "g" "m" ]; run = "plugin gvfs -- jump-to-device"; desc = "Jump to mounted device"; }
-          { on = "T"; run = "plugin toggle-pane max-preview"; desc = "Maximize or restore preview pane"; }
-          { on = "+"; run = "plugin zoom 1"; desc = "Zoom in hovered file"; }
-          { on = "-"; run = "plugin zoom -1"; desc = "Zoom out hovered file"; }
-          { on = [ "c" "m" ]; run = "plugin chmod"; desc = "Chmod on selected files"; }
-          { on = "<C-n>"; run = "shell --orphan -- ripdrag %s -x"; desc = "Drag and drop selected files"; }
-          { on = "C"; run = "plugin ouch"; desc = "Compress with ouch"; }
+          {
+            on = "p";
+            run = "plugin smart-paste";
+            desc = "Paste into hovered dir or CWD";
+          }
+          {
+            on = "<C-d>";
+            run = "plugin diff";
+            desc = "Diff selected with hovered file";
+          }
+          {
+            on = [
+              "M"
+              "m"
+            ];
+            run = "plugin mount";
+            desc = "Mount manager (udisks)";
+          }
+          {
+            on = [
+              "M"
+              "M"
+            ];
+            run = "plugin gvfs -- select-then-mount --jump";
+            desc = "Mount device and jump to it (gvfs)";
+          }
+          {
+            on = [
+              "M"
+              "u"
+            ];
+            run = "plugin gvfs -- select-then-unmount --eject";
+            desc = "Unmount/eject device (gvfs)";
+          }
+          {
+            on = [
+              "M"
+              "a"
+            ];
+            run = "plugin gvfs -- add-mount";
+            desc = "Add GVFS mount URI";
+          }
+          {
+            on = [
+              "g"
+              "m"
+            ];
+            run = "plugin gvfs -- jump-to-device";
+            desc = "Jump to mounted device";
+          }
+          {
+            on = "T";
+            run = "plugin toggle-pane max-preview";
+            desc = "Maximize or restore preview pane";
+          }
+          {
+            on = "+";
+            run = "plugin zoom 1";
+            desc = "Zoom in hovered file";
+          }
+          {
+            on = "-";
+            run = "plugin zoom -1";
+            desc = "Zoom out hovered file";
+          }
+          {
+            on = [
+              "c"
+              "m"
+            ];
+            run = "plugin chmod";
+            desc = "Chmod on selected files";
+          }
+          {
+            on = "<C-n>";
+            run = "shell --orphan -- ripdrag %s -x";
+            desc = "Drag and drop selected files";
+          }
+          {
+            on = "C";
+            run = "plugin ouch";
+            desc = "Compress with ouch";
+          }
         ];
       };
     };
@@ -127,6 +238,8 @@ in
   zen-browser = zen-browser;
   fixPythonPkg = fix-python;
   iaito = iaito;
+  inherit (r2-plugin-set) r2plugins;
+  r2-plugins = r2-plugin-set;
   claude-code = claude-code;
   bunnylol = bunnylol;
   auto-mount-mtp = auto-mount-mtp;
