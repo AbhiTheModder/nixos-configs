@@ -14,14 +14,14 @@
 let
   unwrapped = stdenv.mkDerivation (finalAttrs: {
     pname = "iaito-unwrapped";
-    version = "6.2.6";
+    version = "unstable-6c1a162";
 
     srcs = [
       (fetchFromGitHub {
         owner = "radareorg";
         repo = "iaito";
-        rev = "49b4b19c21f9b1020c5862327de6b1e4e6ee04f0";
-        hash = "sha256-b5jxkgtHEMCZ6egJWHdjbgh1xXlmCZaEUThxcFvuqB8=";
+        rev = "6c1a1621d5402ca1311677b9569dd069d100a6cf";
+        hash = "sha256-k6uUo35jAIN9m+q7z1bxx/IfSsPfh9hz63AUiMmxlaA=";
         name = "main";
       })
       (fetchFromGitHub {

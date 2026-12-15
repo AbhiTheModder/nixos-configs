@@ -1,0 +1,14 @@
+--- a/src/bsearch.c
++++ b/src/bsearch.c
+@@ -50,6 +50,11 @@
+ #include <stdio.h>
+ #include <sys/types.h> /* size_t */
+ 
++/* glibc >= 2.44 in C23 mode defines bsearch as a _Generic macro
++ * via <stdlib.h> (included earlier in this TU); undef it so the
++ * definition below compiles. */
++#undef bsearch
++
+ /*
+  * Perform a binary search.
+  *

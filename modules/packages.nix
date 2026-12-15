@@ -15,6 +15,33 @@ let
     '';
   });
 
+  # tree-sitter-perl (pinned by Helix's grammars.nix) vendors an old glibc
+  # bsearch.c definition, which glibc 2.44 in C23 mode breaks by defining
+  # bsearch as a _Generic macro via <stdlib.h>. Patch with #undef bsearch.
+  # Drop this once Helix pins a fixed grammar rev.
+  helixWithPerlFix = pkgs.helix.override {
+    grammarOverlays = [
+      (_final: prev:
+        if prev ? perl then
+          {
+            perl = prev.perl.overrideAttrs (old: {
+              patches = (old.patches or [ ]) ++ [ ../patches/tree-sitter-perl-undef-bsearch.patch ];
+            });
+          }
+        else
+          { })
+    ];
+  };
+
+  # Ekphos uses tikv-jemalloc-sys, but nixpkgs 26.11's cargoSetupHook
+  # forces JEMALLOC_OVERRIDE onto a nonexistent sentinel path unless a
+  # system jemalloc is provided. rust-jemalloc-sys's setup hook exports
+  # the real prefixed library. Drop once upstream adds it.
+  ekphosWithSystemJemalloc =
+    inputs.ekphos.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
+      buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.rust-jemalloc-sys ];
+    });
+
   # Provides `node` backed by `bun`, so tools hardcoding
   # `#!/usr/bin/env node` or spawning `node` work without nodejs.
   # A plain `ln -s bun node` can't handle `node --version` / `-v`
@@ -49,7 +76,11 @@ in
       bun
       bun-as-node
       vlc
-      helix
+      helixWithPerlFix
+      udiskie
+      gvfs
+      auto-mount-mtp
+      glib.bin
       wl-clipboard
       wmenu
       ddcutil
@@ -79,7 +110,7 @@ in
       python3Packages.pip
       yazi
       claude-code
-      inputs.ekphos.packages.${pkgs.stdenv.hostPlatform.system}.default
+      ekphosWithSystemJemalloc
       archivemount
       ripdrag
       ouch

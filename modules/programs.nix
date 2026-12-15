@@ -97,7 +97,12 @@
       obs-vaapi
       obs-gstreamer
       obs-vkcapture
-      obs-advanced-masks
+      # v1.1.0 assigns strrchr(const char*) to char*, which GCC 16 in
+      # NixOS 26.11 rejects under -Werror=discarded-qualifiers.
+      # Drop this override once nixpkgs ships a fixed version.
+      (obs-advanced-masks.overrideAttrs (old: {
+        patches = (old.patches or [ ]) ++ [ ../patches/obs-advanced-masks-const-strrchr.patch ];
+      }))
       droidcam-obs
     ];
   };

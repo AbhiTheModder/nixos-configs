@@ -20,7 +20,6 @@ in
     ./modules/networking.nix
     ./modules/locale.nix
     ./modules/mango.nix
-    ./modules/automount.nix
     ./modules/filechooser.nix
     ./modules/audio.nix
     ./modules/fonts.nix
@@ -36,7 +35,8 @@ in
   ];
 
   nix.settings = {
-    max-jobs = 4;
+    max-jobs = 1;
+    cores = 4;
     experimental-features = [
       "nix-command"
       "flakes"

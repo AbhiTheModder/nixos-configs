@@ -9,6 +9,13 @@ in
 
   services.tailscale.enable = true;
 
+  services.udisks2.enable = true;
+
+  services.gvfs = {
+    enable = true;
+    package = pkgs.gvfs;
+  };
+
   services.logind.settings.Login = {
     HandleLidSwitch = "lock";
     HandleLidSwitchExternalPower = "lock";
@@ -52,6 +59,22 @@ in
       RestartSec = "3s";
     };
   };
+
+  systemd.user.services.udiskie = {
+    description = "Udiskie - removable disk automounter";
+    wantedBy = [ "default.target" ];
+    serviceConfig = {
+      ExecStart = "${pkgs.udiskie}/bin/udiskie --automount --notify --tray";
+      Restart = "on-failure";
+      RestartSec = 3;
+    };
+  };
+
+  # Trigger auto-mount-mtp as a user service when MTP/USB devices are plugged in
+  services.udev.extraRules = ''
+    ACTION=="add", SUBSYSTEM=="usb", ENV{ID_MTP_DEVICE}=="1", RUN+="${pkgs.systemd}/bin/systemd-run --uid=1000 --gid=100 --setenv=GIO_EXTRA_MODULES=${pkgs.gvfs}/lib/gio/modules --setenv=XDG_RUNTIME_DIR=/run/user/1000 --setenv=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus ${pkgs.auto-mount-mtp}/bin/auto-mount-mtp"
+    ACTION=="add", SUBSYSTEM=="usb", ENV{ID_USB_DRIVER}=="usbfs", RUN+="${pkgs.systemd}/bin/systemd-run --uid=1000 --gid=100 --setenv=GIO_EXTRA_MODULES=${pkgs.gvfs}/lib/gio/modules --setenv=XDG_RUNTIME_DIR=/run/user/1000 --setenv=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus ${pkgs.auto-mount-mtp}/bin/auto-mount-mtp"
+  '';
 
   systemd.user.services.sesori-bridge = {
     description = "Sesori AI Coding Sessions Bridge";

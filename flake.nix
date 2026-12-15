@@ -2,7 +2,7 @@
   description = "abhi's nix config";
 
   inputs = {
-    nixpkgs.url = "nixpkgs/nixos-26.05";
+    nixpkgs.url = "nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     fix-python.url = "github:GuillaumeDesforges/fix-python";
@@ -47,7 +47,6 @@
       url = "github:nostacks/ekphos";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    fagram.url = "github:fagramdesktop/nix";
     noctalia-greeter.url = "github:noctalia-dev/noctalia-greeter";
 
     localNixosConfig = {

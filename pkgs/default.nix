@@ -14,6 +14,7 @@ let
   iaito = pkgs.callPackage ./iaito.nix { radare2 = final.radare2; };
   claude-code = pkgs.callPackage ./claude-code.nix { };
   bunnylol = pkgs.callPackage ./bunnylol.nix { };
+  auto-mount-mtp = pkgs.callPackage ./auto-mount-mtp.nix { };
   wshowkeys = pkgs.callPackage ./wshowkeys.nix { };
   go_1_26_7 = pkgs.callPackage ./go_1_26_7.nix { };
   buildGo126_4Module = pkgs.callPackage (
@@ -24,8 +25,8 @@ let
   yazi-plugins = pkgs.fetchFromGitHub {
     owner = "yazi-rs";
     repo = "plugins";
-    rev = "1ef5fe02a6122f8f3bb47a41056aab3f4b8598bf";
-    hash = "sha256-Nz6AvWAiwdmH2HJ2vA3rMfbDDHSkXG20Ml6vc5yrjRM=";
+    rev = "bebf71320366393150774da8d497b34471599870";
+    hash = "sha256-kbK+i5d97iKc3IavyLqWlTaO4ZiaVBZpmPBqgx0Q+Qk=";
   };
 
   ouch-plugin = pkgs.fetchFromGitHub {
@@ -128,6 +129,7 @@ in
   iaito = iaito;
   claude-code = claude-code;
   bunnylol = bunnylol;
+  auto-mount-mtp = auto-mount-mtp;
   wshowkeys = wshowkeys;
   watui = inputs.watui.packages.${system}.default.overrideAttrs (_: {
     vendorHash = "sha256-6Jq983mCso4luOdCZ68AQ28npxtznbKtPOKlToSCWAg=";

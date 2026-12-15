@@ -49,6 +49,9 @@ let
     exec_once=noctalia
     exec_once=${autoScale}
 
+    circle_layout=tile,scroller,grid
+    bind=SUPER,n,switch_layout
+
     bind=Super,Return,spawn,wezterm
     bind=Super,b,spawn,zen
     bind=Alt,Q,killclient

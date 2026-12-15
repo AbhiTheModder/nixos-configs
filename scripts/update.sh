@@ -192,23 +192,29 @@ update_go() {
   echo "Updated go to $version."
 }
 
+# Latest commit SHA on a repo's default branch (branch name is queried,
+# since it is not always "main").
+github_head_commit() {
+  local owner="$1" repo="$2"
+  local branch
+  branch="$(retry 3 gh api "repos/${owner}/${repo}" --jq '.default_branch')"
+  retry 3 gh api "repos/${owner}/${repo}/commits/${branch}" --jq '.sha'
+}
+
 update_iaito() {
   echo "=== iaito ==="
   local file="$PKGS_DIR/iaito.nix"
-  local tag
-  tag="$(retry 3 gh release list --repo radareorg/iaito --limit 1 --json tagName -q '.[0].tagName')"
-  local version="${tag#v}"
-  local main_rev
-  main_rev="$(retry 3 gh api "repos/radareorg/iaito/git/ref/tags/${tag}" --jq '.object.sha')"
-  local trans_default_branch
-  trans_default_branch="$(retry 3 gh api repos/radareorg/iaito-translations --jq '.default_branch')"
-  local trans_rev
-  trans_rev="$(retry 3 gh api "repos/radareorg/iaito-translations/commits/${trans_default_branch}" --jq '.sha')"
+  # Track the default branch HEAD, like the radare2 flake input, instead
+  # of the latest release tag: fixes for new radare2 APIs land on the
+  # branch long before a release is cut.
+  local main_rev trans_rev
+  main_rev="$(github_head_commit radareorg iaito)"
+  trans_rev="$(github_head_commit radareorg iaito-translations)"
   local main_hash trans_hash
   main_hash="$(prefetch_github_sri radareorg iaito "$main_rev")"
   trans_hash="$(prefetch_github_sri radareorg iaito-translations "$trans_rev")"
 
-  replace_string_attr "$file" version "$version"
+  replace_string_attr "$file" version "unstable-${main_rev:0:7}"
   # Replace the first fetchFromGitHub's rev and hash (main source).
   local main_rev_line
   main_rev_line="$(grep -n "owner = \"radareorg\";" "$file" | head -1 | cut -d: -f1)"
@@ -225,16 +231,7 @@ update_iaito() {
     return 1
   fi
   sed -i "${trans_rev_line},/^      }/{s|rev = \"[^\"]*\";|rev = \"$trans_rev\";|; s|hash = \"[^\"]*\";|hash = \"$trans_hash\";|}" "$file"
-  echo "Updated iaito to $version (main=$main_rev, translations=$trans_rev)."
-}
-
-# Latest commit SHA on a repo's default branch (branch name is queried,
-# since it is not always "main").
-github_head_commit() {
-  local owner="$1" repo="$2"
-  local branch
-  branch="$(retry 3 gh api "repos/${owner}/${repo}" --jq '.default_branch')"
-  retry 3 gh api "repos/${owner}/${repo}/commits/${branch}" --jq '.sha'
+  echo "Updated iaito to unstable-${main_rev:0:7} (main=$main_rev, translations=$trans_rev)."
 }
 
 # Update rev and hash of the fetchFromGitHub block containing `repo = "<repo>";`.

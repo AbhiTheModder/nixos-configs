@@ -1,14 +1,5 @@
-{ pkgs, pkgsUnstable, inputs, primaryUser, ... }:
+{ pkgs, pkgsUnstable, primaryUser, ... }:
 
-let
-  system = pkgs.stdenv.hostPlatform.system;
-  fagram = inputs.fagram.packages.${system}.default;
-  fagramWithWalletEngine = fagram.overrideAttrs (old: {
-    unwrapped = old.unwrapped.overrideAttrs (unwrapped: {
-      buildInputs = unwrapped.buildInputs ++ [ pkgsUnstable.wallet-engine ];
-    });
-  });
-in
 {
   users.groups.ideapad_laptop = {};
 
@@ -27,7 +18,10 @@ in
       "ideapad_laptop"
     ];
     packages = [
-      fagramWithWalletEngine
+      # 26.05's tg_owt is built against ffmpeg_6 while telegram-desktop links
+      # ffmpeg 8, which aborts on incoming video in calls (nixpkgs#563356,
+      # fixed in unstable by PR #563373 but not backported).
+      pkgsUnstable.telegram-desktop
       pkgs.watui
     ];
   };
